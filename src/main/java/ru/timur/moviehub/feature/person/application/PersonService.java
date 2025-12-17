@@ -1,0 +1,102 @@
+package ru.timur.moviehub.feature.person.application;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import ru.timur.moviehub.feature.person.api.dto.PersonPagingAndSortingBeanParamDto;
+import ru.timur.moviehub.feature.person.api.dto.PersonPagingAndSortingResponseDto;
+import ru.timur.moviehub.feature.person.api.dto.PersonRequestDto;
+import ru.timur.moviehub.feature.person.domain.Person;
+import ru.timur.moviehub.feature.person.domain.PersonRepository;
+import ru.timur.moviehub.feature.person.infrastructure.mapper.PersonMapper;
+import ru.timur.moviehub.platform.db.exception.annotation.TranslatePersistenceExceptions;
+import ru.timur.moviehub.shared.exception.EntityAlreadyExistsException;
+import ru.timur.moviehub.shared.exception.EntityNotFoundException;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Transactional
+@TranslatePersistenceExceptions
+@ApplicationScoped
+public class PersonService {
+    @Inject
+    private PersonRepository personRepository;
+
+    @Inject
+    private PersonMapper personMapper;
+
+    public Person create(PersonRequestDto dto) {
+        Person person = personMapper.toPerson(dto);
+        checkCreateUniqueConstraint(person);
+        return personRepository.save(person);
+    }
+
+    public Person createOrGetExisting(PersonRequestDto dto) {
+        return personRepository.findByName(dto.getName())
+                .orElseGet(() -> {
+                    Person person = personMapper.toPerson(dto);
+                    return personRepository.save(person);
+                });
+    }
+
+    public void update(long id, PersonRequestDto dto) {
+        Person person = getById(id);
+        personMapper.toPerson(dto, person);
+        checkUpdateUniqueConstraint(person);
+        personRepository.save(person);
+    }
+
+    private void checkCreateUniqueConstraint(Person person) {
+        if (personRepository.existsByName(person.getName())) {
+            throw new EntityAlreadyExistsException(
+                    String.format("Person with name %s already exists", person.getName())
+            );
+        }
+    }
+
+    private void checkUpdateUniqueConstraint(Person person) {
+        if (personRepository.existsByNameAndIdNot(person.getName(), person.getId())) {
+            throw new EntityAlreadyExistsException(
+                    String.format("Person with name %s already exists", person.getName())
+            );
+        }
+    }
+
+    public void delete(long id) {
+        personRepository.delete(getById(id));
+    }
+
+    public PersonPagingAndSortingResponseDto getPagingAndSorting(PersonPagingAndSortingBeanParamDto dto) {
+        Map<String, Object> filterBy = getFilterBy(dto);
+
+        List<Person> data = personRepository.load(
+                dto.getFirst(),
+                dto.getPageSize(),
+                dto.getSortField(),
+                dto.getSortOrder(),
+                filterBy
+        );
+        long totalRecords = personRepository.count(filterBy);
+        return new PersonPagingAndSortingResponseDto(personMapper.toDto(data), totalRecords);
+    }
+
+    private Map<String, Object> getFilterBy(PersonPagingAndSortingBeanParamDto dto) {
+        Map<String, Object> filterBy = new HashMap<>();
+        if (dto.getNameFilter() != null)
+            filterBy.put("name", dto.getNameFilter());
+        if (dto.getEyeColorFilter() != null)
+            filterBy.put("eyeColor", dto.getEyeColorFilter());
+        if (dto.getHairColorFilter() != null)
+            filterBy.put("hairColor", dto.getHairColorFilter());
+        if (dto.getNationalityFilter() != null)
+            filterBy.put("nationality", dto.getNationalityFilter());
+        return filterBy;
+    }
+
+    public Person getById(long id) {
+        return personRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Person with id %d not found ", id)));
+    }
+}
