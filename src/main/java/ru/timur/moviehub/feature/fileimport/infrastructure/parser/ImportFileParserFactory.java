@@ -1,16 +1,17 @@
 package ru.timur.moviehub.feature.fileimport.infrastructure.parser;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Instance;
-import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 import ru.timur.moviehub.feature.fileimport.domain.value.FileExtension;
 import ru.timur.moviehub.shared.exception.FileImportException;
 
-@ApplicationScoped
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
 public class ImportFileParserFactory {
 
-    @Inject
-    private Instance<MovieImportFileParser> parsers;
+    private final List<MovieImportFileParser> parsers;
 
     public MovieImportFileParser getParser(FileExtension format) {
         return parsers.stream()

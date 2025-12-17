@@ -1,12 +1,9 @@
 package ru.timur.moviehub.feature.person.infrastructure.db;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
-import lombok.NoArgsConstructor;
+import org.springframework.stereotype.Repository;
 import ru.timur.moviehub.feature.person.domain.Person;
 import ru.timur.moviehub.feature.person.domain.PersonRepository;
 import ru.timur.moviehub.platform.db.jpa.JpaPagingAndSortingRepository;
@@ -14,15 +11,13 @@ import ru.timur.moviehub.platform.db.jpa.JpaPagingAndSortingRepository;
 import java.util.List;
 import java.util.Optional;
 
-@ApplicationScoped
-@NoArgsConstructor
+@Repository
 public class JpaPersonRepository
         extends JpaPagingAndSortingRepository<Person, Long>
         implements PersonRepository {
 
-    @Inject
-    public JpaPersonRepository(EntityManager entityManager) {
-        super(Person.class, entityManager);
+    public JpaPersonRepository() {
+        super(Person.class);
     }
 
     @Override

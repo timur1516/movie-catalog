@@ -34,10 +34,6 @@ class MovieService {
         return this.api.get('/', {params})
     }
 
-    getMovie(id) {
-        return this.api.get(`/${id}`)
-    }
-
     createMovie(movie) {
         return this.api.post('/', movie)
     }
@@ -48,26 +44,6 @@ class MovieService {
 
     deleteMovie(id) {
         return this.api.delete(`/${id}`)
-    }
-
-    countByTagline(tagline) {
-        return this.api.get(`/count-by-tagline/${tagline}`)
-    }
-
-    countLessThanGoldenPalm(count) {
-        return this.api.get(`/count-less-than-golden-palm/${count}`)
-    }
-
-    countGreaterThanGoldenPalm(count) {
-        return this.api.get(`/count-greater-than-golden-palm/${count}`)
-    }
-
-    getDirectorsWithoutOscars() {
-        return this.api.get('/directors-without-oscars')
-    }
-
-    addOscarToRRatedMovies() {
-        return this.api.patch('/add-oscar-to-r-rated')
     }
 }
 

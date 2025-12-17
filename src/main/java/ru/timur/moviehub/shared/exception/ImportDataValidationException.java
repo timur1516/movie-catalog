@@ -1,7 +1,7 @@
 package ru.timur.moviehub.shared.exception;
 
-import jakarta.ws.rs.core.Response;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 import ru.timur.moviehub.shared.dto.exception.ErrorCode;
 import ru.timur.moviehub.shared.dto.exception.ProblemDetail;
 
@@ -14,7 +14,7 @@ public class ImportDataValidationException extends BusinessException {
 
     public ImportDataValidationException(List<ValidationError> errors) {
         super(
-                Response.Status.BAD_REQUEST,
+                HttpStatus.BAD_REQUEST,
                 "Import data validation failed",
                 ErrorCode.IMPORT_DATA_VALIDATION,
                 "Validation failed for " + errors.size() + " field(s)"

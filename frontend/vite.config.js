@@ -7,14 +7,15 @@ export default defineConfig({
         port: 5173,
         proxy: {
             '/api': {
-                target: 'http://localhost:8080/is-labs-1.0',
+                target: 'http://localhost:8080',
                 changeOrigin: true,
                 secure: false,
             },
             '/ws': {
-                target: 'ws://localhost:8080/is-labs-1.0',
+                target: 'ws://localhost:8080',
                 ws: true,
                 changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/ws/, '/api/ws'),
                 secure: false,
             }
         }

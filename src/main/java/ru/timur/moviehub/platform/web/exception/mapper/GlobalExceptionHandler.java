@@ -1,39 +1,80 @@
 package ru.timur.moviehub.platform.web.exception.mapper;
 
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.ext.ExceptionMapper;
-import jakarta.ws.rs.ext.Provider;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ru.timur.moviehub.shared.dto.exception.ErrorCode;
 import ru.timur.moviehub.shared.dto.exception.ProblemDetail;
+import ru.timur.moviehub.shared.exception.BusinessException;
+import ru.timur.moviehub.shared.exception.InvalidJsonException;
+import ru.timur.moviehub.shared.exception.ValidationException;
 
 @Slf4j
-@Provider
-public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
+@RestControllerAdvice
+public class GlobalExceptionHandler {
 
-    @Override
-    public Response toResponse(Throwable exception) {
-        if (exception instanceof WebApplicationException wae) {
-            log.debug("Web application exception: {}", wae.getMessage());
-            return wae.getResponse();
-        }
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex) {
+        ProblemDetail pd = ex.toProblemDetail();
+        log.debug("Business error: {}", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
 
-        log.warn("Internal server error: {}", exception.getMessage(), exception);
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException ex) {
+        ValidationException be = new ValidationException(ex.getConstraintViolations());
+        ProblemDetail pd = be.toProblemDetail();
+        log.debug("Constraint violation exception: {}", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
 
-        ProblemDetail problemDetail = ProblemDetail.builder()
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ProblemDetail> handleMethodArgNotValid(MethodArgumentNotValidException ex) {
+        ValidationException be = ValidationException.fromBindingResult(ex.getBindingResult());
+        ProblemDetail pd = be.toProblemDetail();
+        log.debug("Request body validation failed: {}", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    @ExceptionHandler(BindException.class)
+    public ResponseEntity<ProblemDetail> handleBindException(BindException ex) {
+        ValidationException be = ValidationException.fromBindingResult(ex.getBindingResult());
+        ProblemDetail pd = be.toProblemDetail();
+        log.debug("Binding/validation failed: {}", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidJson(HttpMessageNotReadableException ex) {
+        ex.getMostSpecificCause();
+        InvalidJsonException be = new InvalidJsonException(
+                ex.getMostSpecificCause().getMessage() != null
+                        ? ex.getMostSpecificCause().getMessage()
+                        : "Invalid JSON",
+                ex
+        );
+        ProblemDetail pd = be.toProblemDetail();
+        log.debug("Json parse exception: {}", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    @ExceptionHandler(Throwable.class)
+    public ResponseEntity<ProblemDetail> handleAny(Throwable ex) {
+        log.warn("Internal server error: {}", ex.getMessage(), ex);
+
+        ProblemDetail pd = ProblemDetail.builder()
                 .title("Unknown error")
-                .detail(exception.getMessage())
-                .status(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode())
+                .detail(ex.getMessage())
+                .status(500)
                 .code(ErrorCode.INTERNAL_SERVER_ERROR)
                 .build();
 
-        return Response
-                .status(problemDetail.getStatus())
-                .type(MediaType.APPLICATION_JSON)
-                .entity(problemDetail)
-                .build();
+        return ResponseEntity.status(HttpStatusCode.valueOf(pd.getStatus())).body(pd);
     }
 }
-

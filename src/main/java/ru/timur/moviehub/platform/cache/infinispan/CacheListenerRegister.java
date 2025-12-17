@@ -1,26 +1,27 @@
 package ru.timur.moviehub.platform.cache.infinispan;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.ejb.Singleton;
-import jakarta.ejb.Startup;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.cache.spi.RegionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.infinispan.Cache;
 import org.infinispan.hibernate.cache.v6.InfinispanRegionFactory;
 import org.infinispan.manager.EmbeddedCacheManager;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 
 @Slf4j
-@Singleton
-@Startup
+@Component
 public class CacheListenerRegister {
 
-    @PersistenceUnit(unitName = "my-persistence-unit")
-    private EntityManagerFactory emf;
+    private final EntityManagerFactory emf;
 
-    @PostConstruct
+    public CacheListenerRegister(EntityManagerFactory emf) {
+        this.emf = emf;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
     public void init() {
         SessionFactoryImplementor sfi = emf.unwrap(SessionFactoryImplementor.class);
 

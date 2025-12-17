@@ -1,8 +1,9 @@
 package ru.timur.moviehub.feature.fileimport.application.saga.steps;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import ru.timur.moviehub.feature.fileimport.application.ImportOperationService;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaContext;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaStep;
@@ -11,16 +12,15 @@ import ru.timur.moviehub.shared.storage.FileStorage;
 
 import java.util.UUID;
 
-@ApplicationScoped
+@Component
+@RequiredArgsConstructor
 public class StoreFileSagaStep implements SagaStep {
 
-    @Inject
-    private FileStorage fileStorage;
-    @Inject
-    private ImportOperationService importOperationService;
+    private final FileStorage fileStorage;
+    private final ImportOperationService importOperationService;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void execute(SagaContext context) throws Exception {
         String objectKey = UUID.randomUUID() + "_" + context.getFileName();
         fileStorage.save(objectKey, context.getContent());

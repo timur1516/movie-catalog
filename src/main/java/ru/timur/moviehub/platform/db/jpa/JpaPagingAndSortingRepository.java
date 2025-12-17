@@ -1,6 +1,5 @@
 package ru.timur.moviehub.platform.db.jpa;
 
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import lombok.NoArgsConstructor;
@@ -15,8 +14,8 @@ public abstract class JpaPagingAndSortingRepository<T, ID>
         extends JpaCrudRepository<T, ID>
         implements PagingAndSortingRepository<T, ID> {
 
-    protected JpaPagingAndSortingRepository(Class<T> entityClass, EntityManager entityManager) {
-        super(entityClass, entityManager);
+    protected JpaPagingAndSortingRepository(Class<T> entityClass) {
+        super(entityClass);
     }
 
     @Override

@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:db}:${POSTGRES_PORT:5432}/${POSTGRES_DB:moviehub}
+    username: ${POSTGRES_USER:moviehub}
+    password: ${POSTGRES_PASSWORD:moviehub}
+
+minio:
+  url: http://${MINIO_HOST:minio}:${MINIO_PORT:9000}
+  access-key: ${MINIO_ROOT_USER:minioadmin}
+  secret-key: ${MINIO_ROOT_PASSWORD:minioadmin}
+
+storage:
+  imports-bucket: imports

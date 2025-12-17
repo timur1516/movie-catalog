@@ -1,10 +1,10 @@
 package ru.timur.moviehub.platform.db.jpa;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
-import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import ru.timur.moviehub.platform.cache.infinispan.CacheLogged;
 import ru.timur.moviehub.shared.db.CrudRepository;
@@ -13,11 +13,16 @@ import java.util.List;
 import java.util.Optional;
 
 @NoArgsConstructor
-@AllArgsConstructor
 public abstract class JpaCrudRepository<T, ID> implements CrudRepository<T, ID> {
 
-    protected Class<T> entityClass;
+    @PersistenceContext
     protected EntityManager em;
+
+    protected Class<T> entityClass;
+
+    protected JpaCrudRepository(Class<T> entityClass) {
+        this.entityClass = entityClass;
+    }
 
     @Override
     public List<T> findAll() {

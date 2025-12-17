@@ -1,37 +1,37 @@
 package ru.timur.moviehub.feature.fileimport.api;
 
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import ru.itmo.se.is.feature.fileimport.api.dto.FileResponseDto;
-import ru.itmo.se.is.feature.fileimport.api.dto.ImportOperationPagingAndSortingBeanParamDto;
-import ru.itmo.se.is.feature.fileimport.application.ImportOperationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import ru.timur.moviehub.feature.fileimport.api.dto.FileResponseDto;
+import ru.timur.moviehub.feature.fileimport.api.dto.ImportOperationPagingAndSortingBeanParamDto;
+import ru.timur.moviehub.feature.fileimport.application.ImportOperationService;
 
-import java.io.ByteArrayInputStream;
-
-@Path("/imports")
-@Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/imports")
+@RequiredArgsConstructor
 public class ImportOperationController {
 
-    @Inject
-    private ImportOperationService importOperationService;
+    private final ImportOperationService importOperationService;
 
-    @GET
-    public Response getAllImportOperations(@Valid @BeanParam ImportOperationPagingAndSortingBeanParamDto lazyBeanParamDto) {
-        return Response.ok(importOperationService.getPagingAndSorting(lazyBeanParamDto)).build();
+    @GetMapping({"", "/"})
+    public ResponseEntity<?> getAllImportOperations(
+            @Valid @ModelAttribute ImportOperationPagingAndSortingBeanParamDto params
+    ) {
+        return ResponseEntity.ok(importOperationService.getPagingAndSorting(params));
     }
 
-    @GET
-    @Path("/{id}/file")
-    @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    public Response downloadImportFile(@PathParam("id") long operationId) throws Exception {
+    @GetMapping(value = "/{id}/file", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> downloadImportFile(@PathVariable("id") long operationId) throws Exception {
         FileResponseDto dto = importOperationService.getFile(operationId);
-        return Response.ok(new ByteArrayInputStream(dto.getContent()))
-                .type(MediaType.APPLICATION_OCTET_STREAM)
-                .header("Content-Disposition", "attachment; filename=\"" + dto.getFileName() + "\"")
-                .build();
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + dto.getFileName().replace("\"", "") + "\"")
+                .body(dto.getContent());
     }
 }

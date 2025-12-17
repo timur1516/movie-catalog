@@ -9,7 +9,6 @@ import ru.timur.moviehub.feature.movie.domain.value.MovieGenre;
 import ru.timur.moviehub.feature.movie.domain.value.MpaaRating;
 import ru.timur.moviehub.feature.person.api.dto.PersonResponseDto;
 
-import java.io.Serializable;
 import java.time.ZonedDateTime;
 
 @Getter

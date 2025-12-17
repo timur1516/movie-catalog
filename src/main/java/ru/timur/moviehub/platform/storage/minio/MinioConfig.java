@@ -1,23 +1,14 @@
 package ru.timur.moviehub.platform.storage.minio;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import lombok.Getter;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Getter
-@ApplicationScoped
+@Setter
+@ConfigurationProperties(prefix = "minio")
 public class MinioConfig {
-
-    @Inject
-    @ConfigProperty(name = "minio.url", defaultValue = "http://localhost:9000")
-    private String minioUrl;
-
-    @Inject
-    @ConfigProperty(name = "minio.accessKey", defaultValue = "minioadmin")
-    private String accessKey;
-
-    @Inject
-    @ConfigProperty(name = "minio.secretKey", defaultValue = "minioadmin")
-    private String secretKey;
+    private String url = "http://localhost:9000";
+    private String accessKey = "minioadmin";
+    private String secretKey = "minioadmin";
 }

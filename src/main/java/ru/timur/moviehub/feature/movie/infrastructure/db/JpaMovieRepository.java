@@ -1,26 +1,21 @@
 package ru.timur.moviehub.feature.movie.infrastructure.db;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import lombok.NoArgsConstructor;
+import org.springframework.stereotype.Repository;
 import ru.timur.moviehub.feature.movie.domain.Movie;
 import ru.timur.moviehub.feature.movie.domain.MovieRepository;
 import ru.timur.moviehub.platform.db.jpa.JpaPagingAndSortingRepository;
 
-@ApplicationScoped
-@NoArgsConstructor
+@Repository
 public class JpaMovieRepository
         extends JpaPagingAndSortingRepository<Movie, Long>
         implements MovieRepository {
 
-    @Inject
-    public JpaMovieRepository(EntityManager entityManager) {
-        super(Movie.class, entityManager);
+    public JpaMovieRepository() {
+        super(Movie.class);
     }
 
     @Override

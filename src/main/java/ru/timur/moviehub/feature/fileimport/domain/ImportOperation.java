@@ -18,7 +18,7 @@ import java.time.ZonedDateTime;
 @Table(name = "import_operation")
 public class ImportOperation {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)

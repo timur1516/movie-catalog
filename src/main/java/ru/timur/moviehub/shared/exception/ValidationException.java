@@ -1,8 +1,9 @@
 package ru.timur.moviehub.shared.exception;
 
 import jakarta.validation.ConstraintViolation;
-import jakarta.ws.rs.core.Response;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.BindingResult;
 import ru.timur.moviehub.shared.dto.exception.ErrorCode;
 import ru.timur.moviehub.shared.dto.exception.ProblemDetail;
 
@@ -16,17 +17,33 @@ public class ValidationException extends BusinessException {
 
     public ValidationException(Set<? extends ConstraintViolation<?>> violations) {
         super(
-                Response.Status.BAD_REQUEST,
+                HttpStatus.BAD_REQUEST,
                 "Validation failed",
                 ErrorCode.VALIDATION_ERROR,
                 "Validation failed for " + violations.size() + " field(s)"
         );
+
         this.errors = violations.stream()
-                .map(v -> new FieldError(
-                        v.getPropertyPath().toString(),
-                        v.getMessage()
-                ))
+                .map(v -> new FieldError(v.getPropertyPath().toString(), v.getMessage()))
                 .toList();
+    }
+
+    public ValidationException(List<FieldError> errors) {
+        super(
+                HttpStatus.BAD_REQUEST,
+                "Validation failed",
+                ErrorCode.VALIDATION_ERROR,
+                "Validation failed for " + errors.size() + " field(s)"
+        );
+        this.errors = errors;
+    }
+
+    public static ValidationException fromBindingResult(BindingResult br) {
+        List<FieldError> errors = br.getFieldErrors().stream()
+                .map(fe -> new FieldError(fe.getField(), fe.getDefaultMessage()))
+                .toList();
+
+        return new ValidationException(errors);
     }
 
     @Override
@@ -34,9 +51,6 @@ public class ValidationException extends BusinessException {
         problemDetail.setProperty("errors", errors);
     }
 
-    public record FieldError(
-            String field,
-            String message
-    ) {
+    public record FieldError(String field, String message) {
     }
 }

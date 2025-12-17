@@ -16,8 +16,6 @@ import ru.timur.moviehub.feature.person.api.dto.PersonRequestDto;
 import ru.timur.moviehub.platform.validation.annotation.ValidEmbedded;
 import ru.timur.moviehub.shared.dto.common.EmbeddedObjectDto;
 
-import java.io.Serializable;
-
 @Getter
 @Setter
 @NoArgsConstructor

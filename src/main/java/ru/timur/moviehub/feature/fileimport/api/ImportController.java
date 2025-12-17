@@ -1,32 +1,32 @@
 package ru.timur.moviehub.feature.fileimport.api;
 
-import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import org.apache.cxf.jaxrs.ext.multipart.Attachment;
-import org.apache.cxf.jaxrs.ext.multipart.Multipart;
-import ru.itmo.se.is.feature.fileimport.api.dto.FileRequestDto;
-import ru.itmo.se.is.feature.fileimport.application.ImportService;
-import ru.itmo.se.is.platform.web.util.MultipartImportFileUtil;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import ru.timur.moviehub.feature.fileimport.api.dto.FileRequestDto;
+import ru.timur.moviehub.feature.fileimport.application.ImportService;
+import ru.timur.moviehub.platform.web.util.MultipartImportFileUtil;
 
-@Path("/imports")
-@Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.MULTIPART_FORM_DATA)
+@RestController
+@RequestMapping("/imports")
 public class ImportController {
 
-    @Inject
-    private MultipartImportFileUtil multipartImportFileUtil;
-    @Inject
-    private ImportService importService;
+    private final MultipartImportFileUtil multipartImportFileUtil;
+    private final ImportService importService;
 
-    @POST
-    public Response importMovies(@Multipart(value = "file") Attachment fileAttachment) throws Exception {
-        FileRequestDto requestDto = multipartImportFileUtil.from(fileAttachment);
+    public ImportController(MultipartImportFileUtil multipartImportFileUtil, ImportService importService) {
+        this.multipartImportFileUtil = multipartImportFileUtil;
+        this.importService = importService;
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> importMovies(@RequestParam("file") MultipartFile file) throws Exception {
+        FileRequestDto requestDto = multipartImportFileUtil.from(file);
         importService.importMovies(requestDto);
-        return Response.noContent().build();
+        return ResponseEntity.noContent().build(); // 204
     }
 }

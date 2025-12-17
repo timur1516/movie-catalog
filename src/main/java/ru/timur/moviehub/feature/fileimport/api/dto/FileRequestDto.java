@@ -6,8 +6,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.timur.moviehub.feature.fileimport.domain.value.FileExtension;
 
-import java.io.Serializable;
-
 @Getter
 @Setter
 @NoArgsConstructor

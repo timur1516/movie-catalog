@@ -1,11 +1,8 @@
 package ru.timur.moviehub.feature.fileimport.infrastructure.parser.json;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.json.bind.Jsonb;
-import jakarta.json.bind.JsonbBuilder;
-import jakarta.json.bind.JsonbException;
-import jakarta.json.stream.JsonParsingException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Component;
 import ru.timur.moviehub.feature.fileimport.domain.value.FileExtension;
 import ru.timur.moviehub.feature.fileimport.infrastructure.parser.MovieImportFileParser;
 import ru.timur.moviehub.feature.fileimport.infrastructure.parser.json.mapper.RawJsonMapper;
@@ -13,23 +10,31 @@ import ru.timur.moviehub.feature.fileimport.infrastructure.parser.json.raw.RawJs
 import ru.timur.moviehub.feature.movie.api.dto.MovieRequestDto;
 import ru.timur.moviehub.shared.exception.FileImportException;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 
-@ApplicationScoped
+@Component
 public class JsonMovieImportFileParser implements MovieImportFileParser {
-    @Inject
-    private RawJsonMapper rawJsonMapper;
+
+    private final RawJsonMapper rawJsonMapper;
+    private final ObjectMapper objectMapper;
+
+    public JsonMovieImportFileParser(RawJsonMapper rawJsonMapper, ObjectMapper objectMapper) {
+        this.rawJsonMapper = rawJsonMapper;
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     public List<MovieRequestDto> parse(InputStream inputStream) {
-        Jsonb jsonb = JsonbBuilder.create();
         try {
-            RawJsonMovie[] arr = jsonb.fromJson(inputStream, RawJsonMovie[].class);
+            RawJsonMovie[] arr = objectMapper.readValue(inputStream, RawJsonMovie[].class);
             return rawJsonMapper.toMovieRequestDto(Arrays.asList(arr));
-        } catch (JsonbException | JsonParsingException e) {
+        } catch (JsonProcessingException e) {
             throw new FileImportException("Error while parsing json file", e);
+        } catch (IOException e) {
+            throw new FileImportException("Error while reading json file", e);
         }
     }
 

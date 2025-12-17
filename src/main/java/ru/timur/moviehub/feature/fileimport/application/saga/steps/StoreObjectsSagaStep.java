@@ -1,11 +1,13 @@
 package ru.timur.moviehub.feature.fileimport.application.saga.steps;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import ru.timur.moviehub.feature.fileimport.application.ImportOperationService;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaContext;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaStep;
@@ -20,18 +22,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-@ApplicationScoped
+@Component
+@RequiredArgsConstructor
 public class StoreObjectsSagaStep implements SagaStep {
 
-    @Inject
-    private ImportFileParserFactory importFileParserFactory;
-    @Inject
-    private MovieService movieService;
-    @Inject
-    private ImportOperationService importOperationService;
+    private final ImportFileParserFactory importFileParserFactory;
+    private final MovieService movieService;
+    private final ImportOperationService importOperationService;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.SERIALIZABLE)
     @TranslatePersistenceExceptions
     public void execute(SagaContext context) {
         List<MovieRequestDto> importDto = importFileParserFactory

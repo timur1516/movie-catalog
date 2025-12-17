@@ -1,8 +1,6 @@
 package ru.timur.moviehub.feature.movie.api.dto;
 
 import jakarta.validation.constraints.Min;
-import jakarta.ws.rs.DefaultValue;
-import jakarta.ws.rs.QueryParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,44 +9,34 @@ import ru.timur.moviehub.feature.movie.domain.value.MovieGenre;
 import ru.timur.moviehub.feature.movie.domain.value.MpaaRating;
 import ru.timur.moviehub.platform.validation.annotation.AllowedValues;
 
-import java.io.Serializable;
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class MoviePagingAndSortingBeanParamDto {
+
     @Min(0)
-    @DefaultValue("0")
-    @QueryParam("first")
-    private int first;
+    private int first = 0;
 
-    @DefaultValue("10")
-    @QueryParam("pageSize")
-    private int pageSize;
+    private int pageSize = 10;
 
-    @AllowedValues({"id", "name", "creationDate", "oscarsCount", "mpaaRating", "budget", "totalBoxOffice", "length", "goldenPalmCount", "usaBoxOffice", "tagline", "genre"})
-    @DefaultValue("id")
-    @QueryParam("sortField")
-    private String sortField;
+    @AllowedValues({
+            "id", "name", "creationDate", "oscarsCount", "mpaaRating",
+            "budget", "totalBoxOffice", "length", "goldenPalmCount",
+            "usaBoxOffice", "tagline", "genre"
+    })
+    private String sortField = "id";
 
     @AllowedValues({"-1", "1"})
-    @DefaultValue("1")
-    @QueryParam("sortOrder")
-    private int sortOrder;
+    private int sortOrder = 1;
 
-    @QueryParam("id")
-    private Long idFilter;
+    private Long id;
 
-    @QueryParam("name")
-    private String nameFilter;
+    private String name;
 
-    @QueryParam("genre")
-    private MovieGenre genreFilter;
+    private MovieGenre genre;
 
-    @QueryParam("mpaaRating")
-    private MpaaRating mpaaRatingFilter;
+    private MpaaRating mpaaRating;
 
-    @QueryParam("tagline")
-    private String taglineFilter;
+    private String tagline;
 }

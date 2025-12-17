@@ -4,19 +4,18 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 import ru.timur.moviehub.shared.storage.FileStorage;
 
 import java.io.ByteArrayInputStream;
 
-@ApplicationScoped
+@Component
+@RequiredArgsConstructor
 public class MinioFileStorage implements FileStorage {
-    @Inject
-    StorageConfig storageConfig;
 
-    @Inject
-    private MinioClient minioClient;
+    private final StorageConfig storageConfig;
+    private final MinioClient minioClient;
 
     @Override
     public void save(String objectKey, byte[] content) throws Exception {

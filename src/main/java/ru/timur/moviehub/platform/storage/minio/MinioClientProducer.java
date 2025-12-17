@@ -1,20 +1,20 @@
 package ru.timur.moviehub.platform.storage.minio;
 
 import io.minio.MinioClient;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
-@ApplicationScoped
+@Configuration
+@RequiredArgsConstructor
 public class MinioClientProducer {
 
-    @Inject
-    MinioConfig config;
+    private final MinioConfig config;
 
-    @Produces
+    @Bean
     public MinioClient minioClient() {
         return MinioClient.builder()
-                .endpoint(config.getMinioUrl())
+                .endpoint(config.getUrl())
                 .credentials(config.getAccessKey(), config.getSecretKey())
                 .build();
     }

@@ -1,28 +1,29 @@
 package ru.timur.moviehub.platform.cache.infinispan;
 
-
-import jakarta.interceptor.InvocationContext;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
+import org.aspectj.lang.ProceedingJoinPoint;
 
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CacheLog {
 
-    public static void usageHit(Class<?> entityClass, Object id, InvocationContext ctx) {
-        log("HIT", simpleName(entityClass), id, source(ctx));
+    public static void usageHit(Class<?> entityClass, Object id, ProceedingJoinPoint pjp) {
+        log("HIT", simpleName(entityClass), id, source(pjp));
     }
 
-    public static void usageMiss(Class<?> entityClass, Object id, InvocationContext ctx) {
-        log("MISS", simpleName(entityClass), id, source(ctx));
+    public static void usageMiss(Class<?> entityClass, Object id, ProceedingJoinPoint pjp) {
+        log("MISS", simpleName(entityClass), id, source(pjp));
     }
 
-    public static void usageSkip(Class<?> entityClass, InvocationContext ctx, String reason) {
-        log("SKIP",
+    public static void usageSkip(Class<?> entityClass, ProceedingJoinPoint pjp, String reason) {
+        log(
+                "SKIP",
                 entityClass != null ? simpleName(entityClass) : "-",
-                "-", source(ctx) + " reason=" + reason);
+                "-",
+                source(pjp) + " reason=" + reason
+        );
     }
 
     public static void cachePut(String cacheName, Object key) {
@@ -41,36 +42,30 @@ public class CacheLog {
         log("VISIT", entityFromCacheName(cacheName), idFromKey(key), "listener");
     }
 
-    private static void log(
-            String event,
-            Object entity,
-            Object id,
-            Object source
-    ) {
+    private static void log(String event, Object entity, Object id, Object source) {
         log.info("[L2][{}] entity={} id={} source={}", event, entity, id, source);
     }
 
     private static String simpleName(Class<?> entityClass) {
-        if (entityClass == null) return "-";
-        return entityClass.getSimpleName();
+        return entityClass == null ? "-" : entityClass.getSimpleName();
     }
 
     private static String entityFromCacheName(String cacheName) {
         if (cacheName == null) return "-";
         int i = cacheName.lastIndexOf('.');
-        if (i >= 0 && i < cacheName.length() - 1) {
-            return cacheName.substring(i + 1);
-        }
-        return cacheName;
+        return (i >= 0 && i < cacheName.length() - 1) ? cacheName.substring(i + 1) : cacheName;
     }
 
     private static String idFromKey(Object key) {
-        return key.toString().split("#")[1];
+        if (key == null) return "-";
+        String s = key.toString();
+        int idx = s.indexOf('#');
+        return (idx >= 0 && idx < s.length() - 1) ? s.substring(idx + 1) : s;
     }
 
-    private static String source(InvocationContext ctx) {
-        return ctx.getTarget().getClass().getSimpleName() +
-                "." +
-                ctx.getMethod().getName();
+    private static String source(ProceedingJoinPoint pjp) {
+        String cls = (pjp.getTarget() != null) ? pjp.getTarget().getClass().getSimpleName() : "?";
+        String method = pjp.getSignature().getName();
+        return cls + "." + method;
     }
 }

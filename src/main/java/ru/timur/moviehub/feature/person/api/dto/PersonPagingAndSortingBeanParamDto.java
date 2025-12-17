@@ -1,8 +1,6 @@
 package ru.timur.moviehub.feature.person.api.dto;
 
 import jakarta.validation.constraints.Min;
-import jakarta.ws.rs.DefaultValue;
-import jakarta.ws.rs.QueryParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,41 +9,28 @@ import ru.timur.moviehub.feature.person.domain.value.Color;
 import ru.timur.moviehub.feature.person.domain.value.Country;
 import ru.timur.moviehub.platform.validation.annotation.AllowedValues;
 
-import java.io.Serializable;
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class PersonPagingAndSortingBeanParamDto {
-    @Min(0)
-    @DefaultValue("0")
-    @QueryParam("first")
-    private int first;
 
-    @DefaultValue("10")
-    @QueryParam("pageSize")
-    private int pageSize;
+    @Min(0)
+    private int first = 0;
+
+    private int pageSize = 10;
 
     @AllowedValues({"name", "eyeColor", "hairColor", "weight", "nationality"})
-    @DefaultValue("name")
-    @QueryParam("sortField")
-    private String sortField;
+    private String sortField = "name";
 
     @AllowedValues({"-1", "1"})
-    @DefaultValue("1")
-    @QueryParam("sortOrder")
-    private int sortOrder;
+    private int sortOrder = 1;
 
-    @QueryParam("name")
-    private String nameFilter;
+    private String name;
 
-    @QueryParam("eyeColor")
-    private Color eyeColorFilter;
+    private Color eyeColor;
 
-    @QueryParam("hairColor")
-    private Color hairColorFilter;
+    private Color hairColor;
 
-    @QueryParam("nationality")
-    private Country nationalityFilter;
+    private Country nationality;
 }

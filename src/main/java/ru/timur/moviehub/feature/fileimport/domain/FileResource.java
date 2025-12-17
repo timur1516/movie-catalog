@@ -13,7 +13,7 @@ import ru.timur.moviehub.feature.fileimport.domain.value.FileExtension;
 @Table(name = "file_resource")
 public class FileResource {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "file_name", nullable = false)

@@ -3,24 +3,24 @@ package ru.timur.moviehub.feature.fileimport.infrastructure.storage;
 import io.minio.BucketExistsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
-import jakarta.annotation.PostConstruct;
-import jakarta.ejb.Singleton;
-import jakarta.ejb.Startup;
-import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 
 @Slf4j
-@Singleton
-@Startup
+@Component
 public class StorageInitializer {
 
-    @Inject
-    MinioClient minioClient;
+    private final MinioClient minioClient;
+    private final StorageConfig storageConfig;
 
-    @Inject
-    StorageConfig storageConfig;
+    public StorageInitializer(MinioClient minioClient, StorageConfig storageConfig) {
+        this.minioClient = minioClient;
+        this.storageConfig = storageConfig;
+    }
 
-    @PostConstruct
+    @EventListener(ApplicationReadyEvent.class)
     public void init() {
         String bucketName = storageConfig.getImportsBucket();
         try {
@@ -45,5 +45,4 @@ public class StorageInitializer {
             log.error("Error while initializing MinIO bucket '{}'", bucketName, e);
         }
     }
-
 }

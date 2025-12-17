@@ -1,7 +1,8 @@
 package ru.timur.moviehub.feature.fileimport.application.saga;
 
-import jakarta.enterprise.context.ApplicationScoped;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import ru.timur.moviehub.shared.exception.BusinessException;
 
 import java.util.ArrayList;
@@ -9,7 +10,8 @@ import java.util.Collections;
 import java.util.List;
 
 @Slf4j
-@ApplicationScoped
+@Component
+@RequiredArgsConstructor
 public class SagaOrchestrator {
     public void executeSaga(List<SagaStep> steps, SagaContext context) throws Exception {
         List<SagaStep> executedSteps = new ArrayList<>();

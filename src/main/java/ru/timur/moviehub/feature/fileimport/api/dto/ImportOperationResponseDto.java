@@ -6,7 +6,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.timur.moviehub.feature.fileimport.domain.value.ImportOperationStatus;
 
-import java.io.Serializable;
 import java.time.ZonedDateTime;
 
 @Getter

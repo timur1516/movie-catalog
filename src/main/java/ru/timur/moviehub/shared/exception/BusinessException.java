@@ -1,18 +1,18 @@
 package ru.timur.moviehub.shared.exception;
 
-import jakarta.ws.rs.core.Response;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 import ru.timur.moviehub.shared.dto.exception.ErrorCode;
 import ru.timur.moviehub.shared.dto.exception.ProblemDetail;
 
 @Getter
 public abstract class BusinessException extends RuntimeException {
 
-    private final Response.Status status;
+    private final HttpStatus status;
     private final String title;
     private final ErrorCode code;
 
-    protected BusinessException(Response.Status status,
+    protected BusinessException(HttpStatus status,
                                 String title,
                                 ErrorCode code,
                                 String message) {
@@ -22,7 +22,7 @@ public abstract class BusinessException extends RuntimeException {
         this.code = code;
     }
 
-    protected BusinessException(Response.Status status,
+    protected BusinessException(HttpStatus status,
                                 String title,
                                 ErrorCode code,
                                 String message,
@@ -37,9 +37,10 @@ public abstract class BusinessException extends RuntimeException {
         ProblemDetail problemDetail = ProblemDetail.builder()
                 .title(title)
                 .detail(getMessage())
-                .status(status.getStatusCode())
+                .status(status.value())
                 .code(code)
                 .build();
+
         enrichProblemDetail(problemDetail);
         return problemDetail;
     }

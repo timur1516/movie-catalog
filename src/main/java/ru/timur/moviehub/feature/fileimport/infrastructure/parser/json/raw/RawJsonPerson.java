@@ -7,8 +7,6 @@ import lombok.Setter;
 import ru.timur.moviehub.feature.person.domain.value.Color;
 import ru.timur.moviehub.feature.person.domain.value.Country;
 
-import java.io.Serializable;
-
 @Getter
 @Setter
 @NoArgsConstructor

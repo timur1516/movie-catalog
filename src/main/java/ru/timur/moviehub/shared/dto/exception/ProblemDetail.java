@@ -3,7 +3,6 @@ package ru.timur.moviehub.shared.dto.exception;
 import jakarta.annotation.Nullable;
 import lombok.*;
 
-import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

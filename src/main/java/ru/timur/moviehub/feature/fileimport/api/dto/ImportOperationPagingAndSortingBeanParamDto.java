@@ -1,44 +1,31 @@
 package ru.timur.moviehub.feature.fileimport.api.dto;
 
 import jakarta.validation.constraints.Min;
-import jakarta.ws.rs.DefaultValue;
-import jakarta.ws.rs.QueryParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import ru.itmo.se.is.feature.fileimport.domain.value.ImportOperationStatus;
-import ru.itmo.se.is.platform.validation.annotation.AllowedValues;
-
-import java.io.Serializable;
+import ru.timur.moviehub.feature.fileimport.domain.value.ImportOperationStatus;
+import ru.timur.moviehub.platform.validation.annotation.AllowedValues;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ImportOperationPagingAndSortingBeanParamDto implements Serializable {
-    @Min(0)
-    @DefaultValue("0")
-    @QueryParam("first")
-    private int first;
+public class ImportOperationPagingAndSortingBeanParamDto {
 
-    @DefaultValue("10")
-    @QueryParam("pageSize")
-    private int pageSize;
+    @Min(0)
+    private int first = 0;
+
+    private int pageSize = 10;
 
     @AllowedValues({"id", "status", "startDt", "endDt", "importCnt", "errorMessage"})
-    @DefaultValue("id")
-    @QueryParam("sortField")
-    private String sortField;
+    private String sortField = "id";
 
     @AllowedValues({"-1", "1"})
-    @DefaultValue("1")
-    @QueryParam("sortOrder")
-    private int sortOrder;
+    private int sortOrder = 1;
 
-    @QueryParam("id")
     private String idFilter;
 
-    @QueryParam("status")
     private ImportOperationStatus statusFilter;
 }

@@ -1,11 +1,12 @@
-package ru.timur.moviehub.platform.db.exception.interseptor;
+package ru.timur.moviehub.platform.db.exception.aspect;
 
-import jakarta.annotation.Priority;
-import jakarta.interceptor.AroundInvoke;
-import jakarta.interceptor.Interceptor;
-import jakarta.interceptor.InvocationContext;
 import jakarta.persistence.OptimisticLockException;
-import ru.timur.moviehub.platform.db.exception.annotation.TranslatePersistenceExceptions;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
 import ru.timur.moviehub.shared.exception.BusinessException;
 import ru.timur.moviehub.shared.exception.ConcurrentModificationException;
 import ru.timur.moviehub.shared.exception.EntityAlreadyExistsException;
@@ -13,16 +14,17 @@ import ru.timur.moviehub.shared.exception.EntityConnectedToAnotherEntityExceptio
 
 import java.sql.SQLException;
 
-@TranslatePersistenceExceptions
-@Interceptor
-@Priority(Interceptor.Priority.PLATFORM_BEFORE)
-public class PersistenceExceptionInterceptor {
+@Aspect
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE) // аналог "PLATFORM_BEFORE"
+public class PersistenceExceptionAspect {
 
-    @AroundInvoke
-    public Object handle(InvocationContext ctx) throws Exception {
+    @Around("@within(ru.timur.moviehub.platform.db.exception.annotation.TranslatePersistenceExceptions) || " +
+            "@annotation(ru.timur.moviehub.platform.db.exception.annotation.TranslatePersistenceExceptions)")
+    public Object handle(ProceedingJoinPoint pjp) throws Throwable {
         try {
-            return ctx.proceed();
-        } catch (Exception ex) {
+            return pjp.proceed();
+        } catch (Throwable ex) {
             BusinessException be = translateToBusiness(ex);
             if (be != null) {
                 throw be;
@@ -48,7 +50,7 @@ public class PersistenceExceptionInterceptor {
             }
 
             if (cause instanceof SQLException sql) {
-                BusinessException fromSql = mapSqlState(sql, sql);
+                BusinessException fromSql = mapSqlState(sql, ex);
                 if (fromSql != null) {
                     return fromSql;
                 }

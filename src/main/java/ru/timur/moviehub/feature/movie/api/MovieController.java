@@ -1,12 +1,10 @@
 package ru.timur.moviehub.feature.movie.api;
 
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.timur.moviehub.feature.movie.api.dto.MoviePagingAndSortingBeanParamDto;
 import ru.timur.moviehub.feature.movie.api.dto.MovieRequestDto;
 import ru.timur.moviehub.feature.movie.api.dto.MovieResponseDto;
@@ -17,82 +15,47 @@ import ru.timur.moviehub.shared.notification.NotificationService;
 
 import java.net.URI;
 
-@Path("/movies")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/movies")
+@RequiredArgsConstructor
 public class MovieController {
 
-    @Inject
-    private MovieService service;
-    @Inject
-    private NotificationService notificationService;
-    @Inject
-    private MovieMapper movieMapper;
+    private final MovieService service;
+    private final NotificationService notificationService;
+    private final MovieMapper movieMapper;
 
-    @GET
-    public Response getAllMovies(@Valid @BeanParam MoviePagingAndSortingBeanParamDto dto) {
-        return Response.ok(service.getPagingAndSorting(dto)).build();
+    @GetMapping({"", "/"})
+    public ResponseEntity<?> getAllMovies(@Valid @ModelAttribute MoviePagingAndSortingBeanParamDto dto) {
+        return ResponseEntity.ok(service.getPagingAndSorting(dto));
     }
 
-    @POST
-    public Response createMovie(@Context UriInfo uriInfo, @Valid MovieRequestDto dto) {
+    @PostMapping
+    public ResponseEntity<MovieResponseDto> createMovie(@Valid @RequestBody MovieRequestDto dto) {
         MovieResponseDto createdMovie = movieMapper.toDto(service.create(dto));
 
-        URI location = uriInfo.getAbsolutePathBuilder()
-                .path("{id}")
-                .resolveTemplate("id", createdMovie.getId())
-                .build();
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(createdMovie.getId())
+                .toUri();
 
         notificationService.notifyAll(NotificationMessageType.MOVIE);
 
-        return Response.created(location).entity(createdMovie).build();
+        return ResponseEntity.created(location).body(createdMovie);
     }
 
-    @PATCH
-    @Path("/{id}")
-    public Response updateMovie(@PathParam("id") long id, @Valid MovieRequestDto dto) {
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateMovie(@PathVariable long id,
+                                            @Valid @RequestBody MovieRequestDto dto) {
         service.update(id, dto);
         notificationService.notifyAll(NotificationMessageType.MOVIE);
-        return Response.noContent().build();
+        return ResponseEntity.noContent().build();
     }
 
-    @DELETE
-    @Path("/{id}")
-    public Response deleteMovie(@PathParam("id") long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMovie(@PathVariable long id) {
         service.delete(id);
         notificationService.notifyAll(NotificationMessageType.MOVIE);
-        return Response.noContent().build();
-    }
-
-    @GET
-    @Path("/count-by-tagline/{tagline}")
-    public Response countByTagline(@PathParam("tagline") String tagline) {
-        return Response.ok(service.countByTagline(tagline)).build();
-    }
-
-    @GET
-    @Path("/count-less-than-golden-palm/{count}")
-    public Response countLessThanGoldenPalm(@PathParam("count") long count) {
-        return Response.ok(service.countLessThanGoldenPalm(count)).build();
-    }
-
-    @GET
-    @Path("/count-greater-than-golden-palm/{count}")
-    public Response countGreaterThanGoldenPalm(@PathParam("count") long count) {
-        return Response.ok(service.countGreaterThanGoldenPalm(count)).build();
-    }
-
-    @GET
-    @Path("/directors-without-oscars")
-    public Response getDirectorsWithoutOscars() {
-        return Response.ok(service.getDirectorsWithoutOscars()).build();
-    }
-
-    @PATCH
-    @Path("/add-oscar-to-r-rated")
-    public Response addOscarToRated() {
-        service.addOscarToRated();
-        notificationService.notifyAll(NotificationMessageType.MOVIE);
-        return Response.noContent().build();
+        return ResponseEntity.noContent().build();
     }
 }

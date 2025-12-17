@@ -1,8 +1,8 @@
 package ru.timur.moviehub.feature.fileimport.application;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.timur.moviehub.feature.fileimport.api.dto.FileResponseDto;
 import ru.timur.moviehub.feature.fileimport.api.dto.ImportOperationPagingAndSortingBeanParamDto;
 import ru.timur.moviehub.feature.fileimport.api.dto.ImportOperationPagingAndSortingResponseDto;
@@ -16,21 +16,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@ApplicationScoped
+@Service
 @Transactional
+@RequiredArgsConstructor
 public class ImportOperationService {
 
-    @Inject
-    private ImportOperationRepository importOperationRepository;
-    @Inject
-    private ImportOperationMapper importOperationMapper;
-    @Inject
-    private FileStorage fileStorage;
+    private final ImportOperationRepository importOperationRepository;
+    private final ImportOperationMapper importOperationMapper;
+    private final FileStorage fileStorage;
 
     public ImportOperation saveImportOperation(ImportOperation importOperation) {
         return importOperationRepository.save(importOperation);
     }
 
+    @Transactional(readOnly = true)
     public FileResponseDto getFile(long id) throws Exception {
         ImportOperation operation = getById(id);
 
@@ -45,6 +44,7 @@ public class ImportOperationService {
         return new FileResponseDto(content, fileName);
     }
 
+    @Transactional(readOnly = true)
     public ImportOperationPagingAndSortingResponseDto getPagingAndSorting(ImportOperationPagingAndSortingBeanParamDto dto) {
         Map<String, Object> filterBy = getFilterBy(dto);
         List<ImportOperation> data = importOperationRepository.load(

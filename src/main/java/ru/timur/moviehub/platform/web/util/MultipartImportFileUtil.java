@@ -1,19 +1,21 @@
 package ru.timur.moviehub.platform.web.util;
 
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.validation.constraints.NotNull;
-import org.apache.cxf.jaxrs.ext.multipart.Attachment;
-import ru.itmo.se.is.feature.fileimport.api.dto.FileRequestDto;
-import ru.itmo.se.is.feature.fileimport.domain.value.FileExtension;
-import ru.itmo.se.is.shared.exception.FileImportException;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
+import ru.timur.moviehub.feature.fileimport.api.dto.FileRequestDto;
+import ru.timur.moviehub.feature.fileimport.domain.value.FileExtension;
+import ru.timur.moviehub.shared.exception.FileImportException;
 
-@ApplicationScoped
+import java.io.IOException;
+
+@Component
 public class MultipartImportFileUtil {
 
-    public FileRequestDto from(Attachment attachment) {
-        String fileName = getFileName(attachment);
+    public FileRequestDto from(@NotNull MultipartFile file) {
+        String fileName = getFileName(file);
         FileExtension format = getFormat(fileName);
-        byte[] content = getContent(attachment);
+        byte[] content = getContent(file);
 
         FileRequestDto dto = new FileRequestDto();
         dto.setFileName(fileName);
@@ -23,23 +25,18 @@ public class MultipartImportFileUtil {
         return dto;
     }
 
-    private byte[] getContent(Attachment attachment) {
+    private byte[] getContent(MultipartFile file) {
         try {
-            return attachment
-                    .getDataHandler()
-                    .getInputStream()
-                    .readAllBytes();
-        } catch (Exception e) {
-            throw new FileImportException("Could not extract file input stream", e);
+            return file.getBytes(); // читает весь файл в память
+        } catch (IOException e) {
+            throw new FileImportException("Could not read uploaded file", e);
         }
     }
 
     private FileExtension getFormat(@NotNull String fileName) {
         int lastDotIndex = fileName.lastIndexOf('.');
         if (lastDotIndex < 0 || lastDotIndex == fileName.length() - 1) {
-            throw new FileImportException(
-                    String.format("File does not have extension: %s", fileName)
-            );
+            throw new FileImportException("File does not have extension: " + fileName);
         }
 
         String ext = fileName.substring(lastDotIndex + 1).toUpperCase();
@@ -48,14 +45,15 @@ public class MultipartImportFileUtil {
             return FileExtension.valueOf(ext);
         } catch (IllegalArgumentException ex) {
             throw new FileImportException(
-                    String.format("Unknown file format: %s (extension: %s)", fileName, ext),
+                    "Unknown file format: " + fileName + " (extension: " + ext + ")",
                     ex
             );
         }
     }
 
-    private String getFileName(Attachment attachment) {
-        String fileName = attachment.getDataHandler().getName();
+    private String getFileName(MultipartFile file) {
+        // MultipartFile может вернуть null, поэтому страхуемся
+        String fileName = file.getOriginalFilename();
         if (fileName == null || fileName.trim().isEmpty()) {
             throw new FileImportException("File name is not provided");
         }

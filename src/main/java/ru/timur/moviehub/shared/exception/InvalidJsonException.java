@@ -1,12 +1,12 @@
 package ru.timur.moviehub.shared.exception;
 
-import jakarta.ws.rs.core.Response;
+import org.springframework.http.HttpStatus;
 import ru.timur.moviehub.shared.dto.exception.ErrorCode;
 
 public class InvalidJsonException extends BusinessException {
     public InvalidJsonException(String message, Throwable cause) {
         super(
-                Response.Status.BAD_REQUEST,
+                HttpStatus.BAD_REQUEST,
                 "Invalid JSON",
                 ErrorCode.INVALID_JSON,
                 message,

@@ -1,7 +1,7 @@
 package ru.timur.moviehub.feature.fileimport.application;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import ru.timur.moviehub.feature.fileimport.api.dto.FileRequestDto;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaContext;
 import ru.timur.moviehub.feature.fileimport.application.saga.SagaOrchestrator;
@@ -14,21 +14,16 @@ import ru.timur.moviehub.shared.notification.NotificationService;
 
 import java.util.List;
 
-@ApplicationScoped
+@Service
+@RequiredArgsConstructor
 public class ImportService {
 
-    @Inject
-    CreateImportOperationSagaStep createImportOperationSagaStep;
-    @Inject
-    private NotificationService notificationService;
-    @Inject
-    private SagaOrchestrator sagaOrchestrator;
-    @Inject
-    private StoreFileSagaStep storeFileSagaStep;
-    @Inject
-    private StoreObjectsSagaStep storeObjectsSagaStep;
-    @Inject
-    private FinalizeImportOperationSagaStep finalizeImportOperationSagaStep;
+    private final NotificationService notificationService;
+    private final SagaOrchestrator sagaOrchestrator;
+    private final CreateImportOperationSagaStep createImportOperationSagaStep;
+    private final StoreFileSagaStep storeFileSagaStep;
+    private final StoreObjectsSagaStep storeObjectsSagaStep;
+    private final FinalizeImportOperationSagaStep finalizeImportOperationSagaStep;
 
     public void importMovies(FileRequestDto requestDto) throws Exception {
         SagaContext context = new SagaContext();

@@ -1,25 +1,24 @@
 package ru.timur.moviehub.platform.websocket;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.websocket.OnClose;
-import jakarta.websocket.OnOpen;
-import jakarta.websocket.Session;
-import jakarta.websocket.server.ServerEndpoint;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-@ServerEndpoint("/ws")
-@ApplicationScoped
-public class WebSocketEndpoint {
-    @Inject
-    private WebSocketService webSocketService;
+@Component
+@RequiredArgsConstructor
+public class WebSocketEndpoint extends TextWebSocketHandler {
 
-    @OnOpen
-    public void onOpen(Session session) {
+    private final WebSocketService webSocketService;
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) {
         webSocketService.register(session);
     }
 
-    @OnClose
-    public void onClose(Session session) {
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         webSocketService.unregister(session);
     }
 }

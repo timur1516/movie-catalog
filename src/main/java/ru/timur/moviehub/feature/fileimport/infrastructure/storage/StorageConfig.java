@@ -1,15 +1,13 @@
 package ru.timur.moviehub.feature.fileimport.infrastructure.storage;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import lombok.Getter;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Getter
-@ApplicationScoped
+@Setter
+@ConfigurationProperties(prefix = "storage")
 public class StorageConfig {
 
-    @Inject
-    @ConfigProperty(name = "storage.importsBucket", defaultValue = "imports")
-    private String importsBucket;
+    private String importsBucket = "imports";
 }
