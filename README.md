@@ -1,319 +1,121 @@
-# Информационная система по управлению объектами
+# 🎬 Movie Management System
 
-## Технологии
+**Spring Boot backend + React UI** for managing movies with **CRUD**, **real-time updates**, **mass import**, **import history**, **S3 (MinIO) file storage**, and **load testing** for concurrent requests.
 
-[![Made with: Java](https://img.shields.io/badge/Java-176579?style=for-the-badge&logo=coffeescript&logoColor=E78A2A)](https://www.java.com)
-[![Made with: Jakarta EE](https://img.shields.io/badge/Jakarta%20EE-2F5D88?style=for-the-badge&logo=jakartaee)](https://www.java.com)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot\&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17%2B-orange?logo=openjdk\&logoColor=white)
+![Hibernate](https://img.shields.io/badge/Hibernate-JPA-59666C?logo=hibernate\&logoColor=white)
+![Liquibase](https://img.shields.io/badge/Liquibase-Migrations-2962FF?logo=liquibase\&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-DB-336791?logo=postgresql\&logoColor=white)
+![MinIO](https://img.shields.io/badge/MinIO-S3%20Storage-C72E49?logo=minio\&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker\&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket-Realtime-000000?logo=socketdotio\&logoColor=white)
+![JMeter](https://img.shields.io/badge/Apache%20JMeter-Load%20Tests-D22128?logo=apachejmeter\&logoColor=white)
+![React](https://img.shields.io/badge/React-UI-61DAFB?logo=react\&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-Dev%20Server-646CFF?logo=vite\&logoColor=white)
 
-[![Made with: PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+---
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&style=for-the-badge&logoColor=23272f)](https://developer.mozilla.org/docs/Web/JavaScript)
-[![Made with: React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=23272f)](https://react.dev/)
+## ✨ What it does
 
-## Задание ЛР1
+- 🎞️ **Movie CRUD** (create / view / update / delete)
 
-> Вариант: 409647
+- 📄 **Table UI** with pagination + filters + sorting
 
-Реализовать информационную систему, которая позволяет взаимодействовать с объектами класса `Movie`, описание которого
-приведено ниже:
+- 🔔 **Realtime sync** via WebSocket (changes appear instantly for all clients)
 
-```java
-public class Movie {
-    private long id; //Значение поля должно быть больше 0, Значение этого поля должно быть уникальным, Значение этого поля должно генерироваться автоматически
-    private String name; //Поле не может быть null, Строка не может быть пустой
-    private Coordinates coordinates; //Поле не может быть null
-    private java.time.ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
-    private int oscarsCount; //Значение поля должно быть больше 0
-    private float budget; //Значение поля должно быть больше 0
-    private int totalBoxOffice; //Значение поля должно быть больше 0
-    private MpaaRating mpaaRating; //Поле может быть null
-    private Person director; //Поле не может быть null
-    private Person screenwriter;
-    private Person operator; //Поле может быть null
-    private Integer length; //Поле может быть null, Значение поля должно быть больше 0
-    private Integer goldenPalmCount; //Значение поля должно быть больше 0, Поле не может быть null
-    private int usaBoxOffice; //Значение поля должно быть больше 0
-    private String tagline; //Поле не может быть null
-    private MovieGenre genre; //Поле может быть null
-}
+- 📦 **JSON import** from UI (**all-or-nothing transaction**)
 
-public class Coordinates {
-    private Double x; //Значение поля должно быть больше -738, Поле не может быть null
-    private long y; //Максимальное значение поля: 462
-}
+- 🧾 **Import history** + download original files (stored in **MinIO**)
 
-public class Person {
-    private String name; //Поле не может быть null, Строка не может быть пустой
-    private Color eyeColor; //Поле может быть null
-    private Color hairColor; //Поле не может быть null
-    private Location location; //Поле не может быть null
-    private float weight; //Значение поля должно быть больше 0
-    private Country nationality; //Поле может быть null
-}
+- ⚔️ **Concurrency / load testing** with **Apache JMeter** (simulates parallel requests/transactions)
 
-public class Location {
-    private Float x; //Поле не может быть null
-    private Double y; //Поле не может быть null
-    private double z;
-}
+---
 
-public enum MpaaRating {
-    G,
-    PG_13,
-    R;
-}
+## 🧰 Tech Stack
 
-public enum MovieGenre {
-    DRAMA,
-    MUSICAL,
-    TRAGEDY;
-}
+**🖥️ Backend**
 
-public enum Color {
-    GREEN,
-    YELLOW,
-    BROWN;
-}
+* 🌱 Spring Boot
+* 🧬 Hibernate (JPA)
+* 🧪 Liquibase (migrations)
+* 🔔 WebSocket (realtime events)
 
-public enum Country {
-    UNITED_KINGDOM,
-    FRANCE,
-    INDIA,
-    VATICAN,
-    JAPAN;
-}
-```
+**🎨 Frontend**
 
-Разработанная система должна удовлетворять следующим требованиям:
+* ⚛️ React
+* ⚡ Vite
 
-- Основное назначение информационной системы - управление объектами, созданными на основе заданного в варианте класса.
-- Необходимо, чтобы с помощью системы можно было выполнить следующие операции с объектами: создание нового объекта,
-  получение информации об объекте по ИД, обновление объекта (модификация его атрибутов), удаление объекта. Операции
-  должны осуществляться в отдельных окнах (интерфейсах) приложения. При получении информации об объекте класса должна
-  также выводиться информация о связанных с ним объектах.
-- При создании объекта класса необходимо дать пользователю возможность связать новый объект с объектами вспомогательных
-  классов, которые могут быть связаны с созданным объектом и уже есть в системе.
-- Выполнение операций по управлению объектами должно осуществляться на серверной части (не на клиенте), изменения должны
-  синхронизироваться с базой данных.
-- На главном экране системы должен выводиться список текущих объектов в виде таблицы (каждый атрибут объекта - отдельная
-  колонка в таблице). При отображении таблицы должна использоваться пагинация (если все объекты не помещаются на одном
-  экране).
-- Нужно обеспечить возможность фильтровать/сортировать строки таблицы, которые показывают объекты (по значениям любой из
-  строковых колонок). Фильтрация элементов должна производиться только по полному совпадению.
-- Переход к обновлению (модификации) объекта должен быть возможен из таблицы с общим списком объектов и из области с
-  визуализацией объекта (при ее реализации).
-- При добавлении/удалении/изменении объекта, он должен автоматически появиться/исчезнуть/измениться в интерфейсах у
-  других пользователей, авторизованных в системе.
-- Если при удалении объекта с ним связан другой объект, операция должна быть отменена, пользователю нужно сообщить о
-  невозможности удаления объекта.
-- Пользователи должны иметь возможность просмотра всех объектов. Для модификации объекта должно открываться отдельное
-  диалоговое окно. При вводе некорректных значений в поля объекта должны появляться информативные сообщения о
-  соответствующих ошибках.
+**🗄️ Storage**
 
-В системе должен быть реализован отдельный пользовательский интерфейс для выполнения специальных операций над объектами:
+* 🐘 PostgreSQL
+* 🪣 MinIO (S3-compatible)
 
-- Вернуть количество объектов, значение поля `tagline` которых равно заданному.
-- Вернуть количество объектов, значение поля `goldenPalmCount` которых меньше заданного.
-- Вернуть количество объектов, значение поля `goldenPalmCount` которых больше заданного.
-- Получить список режиссёров, ни один фильм которых не получил ни одного "Оскара".
-- Добавить всем фильмам категории "R" по одному "Оскару".
+**📦 Infra**
 
-Представленные операции должны быть реализованы в рамках компонентов бизнес-логики приложения без прямого использования
-функций и процедур БД.
+* 🐳 Docker + Docker Compose
 
-Особенности хранения объектов, которые должны быть реализованы в системе:
+**🧪⚔️ Testing**
 
-- Организовать хранение данных об объектах в реляционной СУБД (`PostgreSQL`). Каждый объект, с которым работает ИС,
-  должен быть сохранен в базе данных.
-- Все требования к полям класса (указанные в виде комментариев к описанию классов) должны быть выполнены на уровне `ORM`
-  и БД.
-- Для генерации поля `id` использовать средства базы данных.
-- Для подключения к БД на кафедральном сервере использовать хост `pg`, имя базы данных - `studs`, имя
-  пользователя/пароль совпадают с таковыми для подключения к серверу.
+* 📈 Apache JMeter (concurrent CRUD + imports)
 
-При создании системы нужно учитывать следующие особенности организации взаимодействия с пользователем:
+---
 
-- Система должна реагировать на некорректный пользовательский ввод, ограничивая ввод недопустимых значений и информируя
-  пользователей о причине ошибки.
-- Переходы между различными логически обособленными частями системы должны осуществляться с помощью меню.
-- При добавлении/удалении/изменении объекта, он должен автоматически появиться/исчезнуть/измениться на области у всех
-  других клиентов.
+## 🖼️ Screenshots (UI preview)
 
-При разработке ИС должны учитываться следующие требования:
+* 🧩 Movies table
+  ![Movies table](docs/screenshots/movies-table.png)
 
-- В качестве основы для реализации ИС необходимо использовать `Java EE, Managed Beans`.
-- Для создания уровня хранения необходимо использовать `EclipseLink`.
-- Разные уровни приложения должны быть отделены друг от друга, разные логические части ИС должны находиться в отдельных
-  компонентах.
+* ✅ Create / Update form
+  ![Movie form](docs/screenshots/movie-form.png)
 
-## Задание ЛР2
+* 📥 Import + history
+  ![Import log](docs/screenshots/import-log.png)
 
-> Вариант: 365
+---
 
-Доработать ИС из ЛР1 следующим образом:
+## ▶️ Run (Docker Compose)
 
-- Добавить в систему возможность массового добавления объектов при помощи импорта файла. Формат для импорта необходимо согласовать с преподавателем. Импортируемый файл должен загружаться на сервер через интерфейс разработанного веб-приложения. 
-  - При реализации логики импорта объектов необходимо реализовать транзакцию таким образом, чтобы в случае возникновения ошибок при импорте, не был создан ни один объект. 
-  - При импорте должна быть реализована проверка пользовательского ввода в соответствии с ограничениями предметной области из ЛР1. 
-  - При наличии вложенных объектов в основной объект из ЛР1 необходимо задавать значения полей вложенных объектов в той же записи, что и основной объект. 
-- Необходимо добавить в систему интерфейс для отображения истории импорта (обычный пользователь видит только операции импорта, запущенные им, администратор - все операции). 
-  - В истории должны отображаться id операции, статус ее завершения, пользователь, который ее запустил, число добавленных объектов в операции (только для успешно завершенных). 
-- Согласовать с преподавателем и добавить в модель из первой лабораторной новые ограничения уникальности, проверяемые на программном уровне (эти новые ограничения должны быть реализованы в рамках бизнес-логики приложения и не должны быть отображены/реализованы в БД). 
-- Реализовать сценарий с использованием Apache JMeter, имитирующий одновременную работу нескольких пользователей с ИС, и проверить корректность изоляции транзакций, используемых в ЛР. По итогам исследования поведения системы при ее одновременном использовании несколькими пользователями изменить уровень изоляции транзакций там, где это требуется. Обосновать изменения. 
-  - Реализованный сценарий должен покрывать создание, редактирование, удаление и импорт объектов. 
-  - Реализованный сценарий должен проверять корректность поведения системы при попытке нескольких пользователей обновить и\или удалить один и тот же объект (например, двух администраторов). 
-  - Реализованный сценарий должен проверять корректность соблюдения системой ограничений уникальности предметной области при одновременной попытке нескольких пользователей создать объект с одним и тем же уникальным значением.
+### ✅ Prerequisites
 
-## Как запустить
+* Docker + Docker Compose
+* Node.js + npm
 
-#### Бэк
+### 1) Configure env
 
-> Версии везде указаны фиксированные, на них проводилась разработка
+Create `.env` in project root (based on `.env.example`)
 
-#### Шаг 1. Скачать Wildfly
+### 2) Start backend + services
 
 ```bash
-wget https://github.com/wildfly/wildfly/releases/download/35.0.1.Final/wildfly-35.0.1.Final.zip
-unzip wildfly-35.0.1.Final.zip
+docker compose up -d --build
 ```
 
-##### Шаг 1.1. Настроить порты
-
-Так как порты по умолчанию, как правило, заняты, из следует поменять. Для этого в конце файла
-`wildfly-35.0.1.Final/standalone/configuration/standalone.xml` нужно заменить как минимум порты `http` и `managed-http`.
-Также можно опционально поменять и `https` порты, чтобы было меньше предупреждений при запуске.
-
-```xml
-
-<socket-binding-group name="standard-sockets" default-interface="public"
-                      port-offset="${jboss.socket.binding.port-offset:0}">
-    ...
-    <socket-binding name="http" port="${jboss.http.port:8787}"/>
-    <socket-binding name="https" port="${jboss.https.port:8788}"/>
-    <socket-binding name="management-http" interface="management" port="${jboss.management.http.port:9595}"/>
-    <socket-binding name="management-https" interface="management" port="${jboss.management.https.port:9596}"/>
-    ...
-</socket-binding-group>
-```
-
-#### Шаг 2. Скачать драйвер postgres
+### 3) Start frontend
 
 ```bash
-wget https://jdbc.postgresql.org/download/postgresql-42.7.7.jar
+cd frontend
+npm install
+npm run dev
 ```
 
-#### Шаг 3. Настроить модуль с драйвером
+---
 
-Для этого нужно в папку `wildfly-35.0.1.Final/modules/org/postgresql/main` положить jar с драйвером postgresql и рядом с
-ним разместить файл [module.xml](config/module.xml)
+## 🧪 Load / Concurrency testing (JMeter)
 
-> Папки `org/postgresql/main` нет по умолчанию, её нужно создать
+* 📁 Test plan: [concurrency-tests.jmx](jmeter/concurrency-tests.jmx)
+* ✅ Covers concurrent **CRUD** + **imports** + race cases
 
-#### Шаг 4. Выполнить конфигурацию Wildfly
-
-Запускам wildfly
+Run example:
 
 ```bash
-cd wildfly-35.0.1.Final
-.wildfly-35.0.1.Final/bin/standalone.sh
+jmeter -n -t jmeter/concurrency-tests.jmx -l tests/jmeter/results.jtl
 ```
 
-Выполняем скрипт конфигурации, используя файл [configure-wildfly.cli](config/configure-wildfly.cli)
+---
 
-> ВАЖНО, порт 9595 это managed порт указанный в шаге 1.1
+## 🌐 Useful URLs
 
-```bash
-./bin/jboss-cli.sh --connect --controller=localhost:9595 --file=configure-wildfly.cli
-```
-
-В файле нужно не забыть изменить данные для подключения к бд:
-
-```text
---connection-url=jdbc:postgresql://localhost:5432/pgdev \
---user-name=postgres \
---password=password \
-```
-
-#### Шаг 5. Загрузить схему БД
-
-Используя файл со схемой [schema.sql](sql/schema.sql) загрузить схему
-
-> Не забыть поменять данный подключения
-
-```bash
-psql -h localhost -U USERNAME -d DATABASE -f schema.sql
-```
-
-Опционально можно загрузить начальные данные, из файла [data.sql](sql/data.sql)
-
-```bash
-psql -h localhost -U USERNAME -d DATABASE -f data.sql
-```
-
-#### Шаг 6. Собрать war файл
-
-```bash
-./gradlew war
-```
-
-### Шаг 7. Деплой приложения
-
-> Перед выполнением этой команды wildfly должен быть запущен
-
-```bash
-./bin/jboss-cli.sh --connect --controller=localhost:9595 --command="deploy is-labs-1.0.war --force"
-```
-
-### Фронт
-
-#### Шаг 1. Скомпилировать фронт в статику
-
-```bash
-npm run build
-```
-
-Всё содержимое полученной папки dist нужно разместить в папке `frontend/www`
-
-#### Шаг 2. Настроить конфигурацию Apache HTTP server
-
-Рядом с папкой `www` нужно разместить файл [httpd.conf](config/httpd.conf)
-
-При этом важно не забыть изменить следующие части файла:
-
-- Порт на котором будет крутиться фронт
-
-    ```text
-    Listen 8585
-    ```
-
-- Все вхождения `/home/studs/s409642/is-lab/frontend` нужно заменить на абсолютный путь до своей корневой папки фронта
-
-- Настроить параметры проксирования
-
-    ```text
-    ProxyPass        /api http://127.0.0.1:8787/is-labs-1.0
-    ProxyPassReverse /api http://127.0.0.1:8787/is-labs-1.0
-    
-    ProxyPass        /ws ws://127.0.0.1:8787/is-labs-1.0
-    ProxyPassReverse /ws ws://127.0.0.1:8787/is-labs-1.0
-    ```
-  
-    - `8787` - порт `http` из wildfly
-    - `/api` - это адрес по которому будет обращаться фронт для обычных запросов
-    - `/ws` это адрес по которому будет обращаться фронт для работы веб-сокетами
-
-### Шаг 3. Запустить Apache HTTP server
-
-```bash
-httpd -f ~/is-lab/frontend/httpd.conf -k start
-```
-
-Для остановки нужно выполнить
-
-```bash
-httpd -f ~/is-lab/frontend/httpd.conf -k stop
-```
-
-## Как использовать
-
-Для доступа к сайту достаточно пробросить локальный порт на порт фронта (8585) по ssh
+* 🚀 Backend API: `http://localhost:${APP_PORT}/api`
+* 🔌 WebSocket: `ws://localhost:${APP_PORT}/api/ws`
+* 🪣 MinIO Console: `http://localhost:${MINIO_CONSOLE_PORT}`
